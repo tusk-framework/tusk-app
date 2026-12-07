@@ -24,7 +24,7 @@ jobs:
           php-version: ${{ matrix.php-version }}
           extensions: curl, sockets
           coverage: none
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: ~/.composer/cache/files
           key: composer-${{ runner.os }}-${{ matrix.php-version }}-${{ hashFiles('composer.json') }}
