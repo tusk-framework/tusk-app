@@ -18,7 +18,7 @@ final class SkeletonTest extends TestCase
     {
         $manifest = json_decode((string) file_get_contents(self::ROOT.'/composer.json'), true, 512, JSON_THROW_ON_ERROR);
 
-        self::assertSame('tusk/app', $manifest['name']);
+        self::assertSame('tusk-framework/app', $manifest['name']);
         self::assertSame('project', $manifest['type']);
         self::assertSame('^8.2', $manifest['require']['php']);
         $frameworkConstraint = $manifest['require']['tusk-framework/framework'];
@@ -138,5 +138,16 @@ final class SkeletonTest extends TestCase
         foreach (['worker.php', 'bootstrap/worker.php', 'config.php', 'bootstrap/config.php', 'config/worker.php', 'config/tusk.php', '.tusk/runtime/worker.php'] as $file) {
             self::assertFileDoesNotExist(self::ROOT.'/'.$file, $file);
         }
+    }
+
+    public function test_bootstrap_and_public_entrypoint_hardening(): void
+    {
+        $bootstrap = (string) file_get_contents(self::ROOT.'/bootstrap/app.php');
+        $index = (string) file_get_contents(self::ROOT.'/public/index.php');
+
+        self::assertStringContainsString('Env::load(', $bootstrap);
+        self::assertStringContainsString('->withQueryParams($_GET)', $index);
+        self::assertStringContainsString('APP_MAX_BODY_BYTES', $index);
+        self::assertStringContainsString('http_response_code(413)', $index);
     }
 }

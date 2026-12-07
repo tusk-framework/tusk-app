@@ -10,7 +10,21 @@ require __DIR__.'/../vendor/autoload.php';
 $application = require __DIR__.'/../bootstrap/app.php';
 $headers = function_exists('getallheaders') ? getallheaders() : [];
 $contentType = $headers['Content-Type'] ?? $headers['content-type'] ?? $_SERVER['CONTENT_TYPE'] ?? '';
-$rawBody = file_get_contents('php://input');
+$maxBodyBytes = max(1, (int) \Tusk\Config\Env::get('APP_MAX_BODY_BYTES', 1_048_576));
+$rawBody = file_get_contents('php://input', false, null, 0, $maxBodyBytes + 1);
+if ($rawBody !== false && strlen($rawBody) > $maxBodyBytes) {
+    http_response_code(413);
+    header('Content-Type: application/problem+json');
+    echo json_encode([
+        'type' => 'about:blank',
+        'title' => 'Payload Too Large',
+        'status' => 413,
+        'detail' => 'Request body exceeds maximum allowed size.',
+        'instance' => parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/',
+    ], JSON_THROW_ON_ERROR);
+
+    return;
+}
 try {
     $parsedBody = (new RequestBodyParser)->parse((string) $contentType, $rawBody === false ? '' : $rawBody, $_POST);
 } catch (JsonException|UnexpectedValueException) {
@@ -60,6 +74,7 @@ $request = new ServerRequest(
     $_SERVER,
 );
 $request = $request
+    ->withQueryParams($_GET)
     ->withParsedBody($parsedBody)
     ->withCookieParams($_COOKIE)
     ->withUploadedFiles($uploadedFiles);
