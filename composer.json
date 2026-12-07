@@ -1,5 +1,5 @@
 {
-    "name": "tusk/app",
+    "name": "tusk-framework/app",
     "description": "A starting project for applications built with Tusk Framework",
     "type": "project",
     "license": "MIT",

@@ -9,10 +9,9 @@ validation.
 ## Create a project
 
 ```sh
-composer create-project tusk/app catalog
+composer create-project tusk-framework/app catalog
 cd catalog
 tusk doctor
-tusk build
 tusk start
 ```
 
